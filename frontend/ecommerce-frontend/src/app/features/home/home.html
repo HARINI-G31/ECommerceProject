@@ -1,0 +1,28 @@
+<main>
+  <h1>Home Works!</h1>
+  <p>Welcome to my E-Commerce project.</p>
+  <p>{{ initializationMessage }}</p>
+
+  <section>
+    <h2>Interpolation</h2>
+    <p>{{ title }}</p>
+  </section>
+
+  <section>
+    <h2>Property binding</h2>
+    <button [disabled]="buttonDisabled">Enabled button</button>
+  </section>
+
+  <section>
+    <h2>Event binding</h2>
+    <button (click)="showMessage()">Show message</button>
+    <p>{{ message }}</p>
+  </section>
+
+  <section>
+    <h2>Two-way binding</h2>
+    <label for="user-name">Your name:</label>
+    <input id="user-name" type="text" [(ngModel)]="userName">
+    <p>Hello, {{ userName }}!</p>
+  </section>
+</main>

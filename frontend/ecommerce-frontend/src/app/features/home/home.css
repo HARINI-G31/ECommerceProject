@@ -1,0 +1,15 @@
+main {
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font-family: Arial, sans-serif;
+}
+
+section {
+  margin-top: 1.5rem;
+}
+
+button,
+input {
+  font: inherit;
+}
