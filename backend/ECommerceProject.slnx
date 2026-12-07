@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="ECommerceProject.DatabaseTests/ECommerceProject.DatabaseTests.csproj" />
+  <Project Path="ECommerceProject.IntegrationTests/ECommerceProject.IntegrationTests.csproj" />
+  <Project Path="ECommerceProject.UnitTests/ECommerceProject.UnitTests.csproj" />
+  <Project Path="ECommerceProject.ValidationTests/ECommerceProject.ValidationTests.csproj" />
+  <Project Path="ECommerceProject/ECommerceProject.csproj" />
+</Solution>
