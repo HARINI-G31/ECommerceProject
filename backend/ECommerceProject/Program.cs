@@ -6,8 +6,22 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using ECommerceProject.Interfaces;
+using ECommerceProject.Repositories;
+using ECommerceProject.Services;
+using ECommerceProject.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// -------------------- CATEGORY DEPENDENCIES --------------------
+
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+
+// -------------------- PRODUCT DEPENDENCIES --------------------
+
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 // Add controllers
 builder.Services.AddControllers();
@@ -40,6 +54,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Configure HTTP request pipeline
 if (app.Environment.IsDevelopment())

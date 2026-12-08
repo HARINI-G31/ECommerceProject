@@ -1,19 +1,38 @@
+
 # Visual Studio
 .vs/
-**/.vs/
 *.suo
 *.user
+*.userosscache
+*.sln.docstates
 
-# .NET build files
+# Build outputs
 **/bin/
 **/obj/
 
-# Angular
+# Test and code coverage outputs
+**/TestResults/
+**/CoverageReport/
+**/coverage/
+*.coverage
+*.coveragexml
+coverage.cobertura.xml
+
+# Angular / Node
 **/node_modules/
 **/dist/
 **/.angular/
+**/out-tsc/
 
 # Environment and secrets
 .env
 .env.*
 !.env.example
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating system
+.DS_Store
+Thumbs.db
