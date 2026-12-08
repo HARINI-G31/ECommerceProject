@@ -1,0 +1,17 @@
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-badge.active {
+  color: #155724;
+  background-color: #d4edda;
+}
+
+.status-badge.inactive {
+  color: #721c24;
+  background-color: #f8d7da;
+}

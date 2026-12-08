@@ -1,0 +1,45 @@
+
+<h2>Products</h2>
+
+@if (isLoading()) {
+  <p>Loading products...</p>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+  <button (click)="loadProducts()">Retry</button>
+}
+
+@if (!isLoading() && !errorMessage()) {
+  @if (products().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product Code</th>
+          <th>Product Name</th>
+          <th>Category</th>
+          <th>SKU</th>
+          <th>Price</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (product of products(); track product.productId) {
+          <tr [appStatusHighlight]="product.isActive">
+            <td>{{ product.productId }}</td>
+            <td>{{ product.productCode }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.categoryName }}</td>
+            <td>{{ product.sku }}</td>
+            <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+            <td><app-status-badge [isActive]="product.isActive" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No products found.</p>
+  }
+}

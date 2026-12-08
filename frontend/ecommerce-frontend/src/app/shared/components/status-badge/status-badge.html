@@ -1,0 +1,7 @@
+<span
+  class="status-badge"
+  [class.active]="isActive()"
+  [class.inactive]="!isActive()"
+>
+  {{ isActive() | statusLabel }}
+</span>

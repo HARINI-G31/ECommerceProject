@@ -1,0 +1,39 @@
+
+<h2>Categories</h2>
+
+@if (isLoading()) {
+  <p>Loading categories...</p>
+}
+
+@if (errorMessage()) {
+  <p class="error">{{ errorMessage() }}</p>
+  <button (click)="loadCategories()">Retry</button>
+}
+
+@if (!isLoading() && !errorMessage()) {
+  @if (categories().length > 0) {
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category Name</th>
+          <th>Description</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (category of categories(); track category.categoryId) {
+          <tr [appStatusHighlight]="category.isActive">
+            <td>{{ category.categoryId }}</td>
+            <td>{{ category.categoryName }}</td>
+            <td>{{ category.description }}</td>
+            <td><app-status-badge [isActive]="category.isActive" /></td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No categories found.</p>
+  }
+}
