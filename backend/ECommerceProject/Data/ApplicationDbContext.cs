@@ -27,6 +27,25 @@ public class ApplicationDbContext
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        builder.ApplyConfigurationsFromAssembly(
+            typeof(ApplicationDbContext).Assembly);
+
+        // Application User Configuration
+        builder.Entity<ApplicationUser>(entity =>
+        {
+            entity.Property(u => u.UserCode)
+                .HasMaxLength(20)
+                .IsRequired();
+
+            // Unique UserCode
+            entity.HasIndex(u => u.UserCode)
+                .IsUnique();
+
+            // Unique NormalizedEmail
+            entity.HasIndex(u => u.NormalizedEmail)
+                .IsUnique()
+                .HasFilter("[NormalizedEmail] IS NOT NULL");
+        });
     }
 }

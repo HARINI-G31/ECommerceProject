@@ -1,6 +1,6 @@
 using ECommerceProject.DTOs.Product;
 
-namespace ECommerceProject.Interfaces;
+namespace ECommerceProject.Interfaces.Services;
 
 public interface IProductService
 {

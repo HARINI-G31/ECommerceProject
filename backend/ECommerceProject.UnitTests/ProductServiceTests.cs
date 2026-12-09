@@ -1,5 +1,5 @@
 using ECommerceProject.DTOs.Product;
-using ECommerceProject.Interfaces;
+using ECommerceProject.Interfaces.Repositories;
 using ECommerceProject.Models;
 using ECommerceProject.Services;
 using Moq;

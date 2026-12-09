@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using ECommerceProject.Data;
 using ECommerceProject.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -18,6 +19,8 @@ public abstract class ApiTestBase : IClassFixture<TestApplicationFactory>, IDisp
     }
 
     protected HttpClient Client { get; }
+
+    protected TestApplicationFactory Factory => _factory;
 
     protected async Task<Category> SeedCategoryAsync(string name = "Books")
     {
@@ -77,5 +80,18 @@ public abstract class ApiTestBase : IClassFixture<TestApplicationFactory>, IDisp
         context.Database.EnsureDeleted();
         context.Database.EnsureCreated();
         context.Database.ExecuteSqlRaw("PRAGMA foreign_keys = ON;");
+
+        var roleManager = scope.ServiceProvider
+            .GetRequiredService<RoleManager<IdentityRole>>();
+
+        foreach (var role in new[] { "Customer", "Admin" })
+        {
+            if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
+            {
+                roleManager.CreateAsync(new IdentityRole(role))
+                    .GetAwaiter()
+                    .GetResult();
+            }
+        }
     }
 }

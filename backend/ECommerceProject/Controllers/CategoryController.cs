@@ -1,12 +1,14 @@
 
 using ECommerceProject.DTOs.Category;
-using ECommerceProject.Interfaces;
+using ECommerceProject.Interfaces.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ECommerceProject.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize(Roles = "Customer,Admin")]
 public class CategoryController : ControllerBase
 {
     private readonly ICategoryService _categoryService;
@@ -47,6 +49,7 @@ public class CategoryController : ControllerBase
     // -------------------- CREATE CATEGORY --------------------
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(
         [FromBody] CreateCategoryRequest request)
     {
@@ -61,6 +64,7 @@ public class CategoryController : ControllerBase
     // -------------------- UPDATE CATEGORY --------------------
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(
         int id,
         [FromBody] UpdateCategoryRequest request)
@@ -73,6 +77,7 @@ public class CategoryController : ControllerBase
     // -------------------- DELETE CATEGORY --------------------
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _categoryService.DeleteAsync(id);

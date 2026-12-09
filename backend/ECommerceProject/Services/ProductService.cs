@@ -1,5 +1,6 @@
 using ECommerceProject.DTOs.Product;
-using ECommerceProject.Interfaces;
+using ECommerceProject.Interfaces.Repositories;
+using ECommerceProject.Interfaces.Services;
 using ECommerceProject.Models;
 
 namespace ECommerceProject.Services;

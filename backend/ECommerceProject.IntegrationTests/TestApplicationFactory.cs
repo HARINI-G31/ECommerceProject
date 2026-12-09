@@ -1,5 +1,8 @@
-
+using Microsoft.Extensions.Configuration;
 using ECommerceProject.Data;
+using ECommerceProject.Configurations;
+using Microsoft.AspNetCore.Identity;
+using ECommerceProject.Models;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -20,6 +23,16 @@ public sealed class TestApplicationFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
+        builder.ConfigureAppConfiguration((_, configuration) =>
+        {
+            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["JwtSettings:Issuer"] = "ECommerceProject.Tests",
+                ["JwtSettings:Audience"] = "ECommerceProject.Tests.Client",
+                ["JwtSettings:SecretKey"] = "test-secret-key-for-ecommerce-project-jwt-2026",
+                ["JwtSettings:ExpiryMinutes"] = "60"
+            });
+        });
 
         builder.ConfigureServices(services =>
         {
@@ -55,6 +68,19 @@ public sealed class TestApplicationFactory : WebApplicationFactory<Program>
         context.Database.EnsureCreated();
 
         context.Database.ExecuteSqlRaw("PRAGMA foreign_keys = ON;");
+
+        var roleManager = scope.ServiceProvider
+            .GetRequiredService<RoleManager<IdentityRole>>();
+
+        foreach (var role in new[] { "Customer", "Admin" })
+        {
+            if (!roleManager.RoleExistsAsync(role).GetAwaiter().GetResult())
+            {
+                roleManager.CreateAsync(new IdentityRole(role))
+                    .GetAwaiter()
+                    .GetResult();
+            }
+        }
 
         return host;
     }

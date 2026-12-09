@@ -1,6 +1,6 @@
 
 using ECommerceProject.Data;
-using ECommerceProject.Interfaces;
+using ECommerceProject.Interfaces.Repositories;
 using ECommerceProject.Models;
 using Microsoft.EntityFrameworkCore;
 

@@ -36,3 +36,17 @@ coverage.cobertura.xml
 # Operating system
 .DS_Store
 Thumbs.db
+# Visual Studio additional files
+*.vsidx
+*.sln.docstates
+
+# Local configuration and secrets
+**/appsettings.Development.json
+**/secrets.json
+
+# Local databases
+*.db
+*.sqlite
+
+# IDE files
+.idea/

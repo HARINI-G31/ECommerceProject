@@ -1,7 +1,6 @@
-﻿
 using ECommerceProject.DTOs.Category;
 
-namespace ECommerceProject.Interfaces;
+namespace ECommerceProject.Interfaces.Services;
 
 public interface ICategoryService
 {

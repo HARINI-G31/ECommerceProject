@@ -1,6 +1,6 @@
 using ECommerceProject.Models;
 
-namespace ECommerceProject.Interfaces;
+namespace ECommerceProject.Interfaces.Repositories;
 
 public interface ICategoryRepository
 {
