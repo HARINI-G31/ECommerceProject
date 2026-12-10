@@ -1,0 +1,281 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #20232a;
+  background: #f5f6f8;
+  font-family: Arial, sans-serif;
+}
+
+.admin-layout {
+  display: grid;
+  min-height: 100vh;
+  grid-template-columns: 230px minmax(0, 1fr);
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  border-right: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 2.25rem 0.4rem;
+  color: #20232a;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand-icon {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+  color: #fff;
+  background: #fa7818;
+}
+
+nav {
+  display: grid;
+  gap: 0.35rem;
+}
+
+nav a,
+.sidebar-logout {
+  padding: 0.75rem 0.8rem;
+  border: 0;
+  border-radius: 6px;
+  color: #4b515c;
+  background: transparent;
+  font: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+nav a:hover,
+.sidebar-logout:hover {
+  color: #b94a00;
+  background: #fff3e8;
+}
+
+nav a.active {
+  color: #b94a00;
+  background: #fff0dd;
+  font-weight: 700;
+}
+
+.sidebar-logout {
+  margin-top: auto;
+}
+
+.main-content {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 2rem clamp(1rem, 4vw, 3rem);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid #e2e5e9;
+}
+
+.eyebrow,
+.card-label {
+  margin: 0 0 0.4rem;
+  color: #d95d08;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 1.65rem;
+}
+
+.admin-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.admin-identity strong,
+.admin-identity small {
+  display: block;
+}
+
+.admin-identity small {
+  max-width: 220px;
+  margin-top: 0.2rem;
+  overflow: hidden;
+  color: #6b7280;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+}
+
+.admin-avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: #20232a;
+  font-weight: 700;
+}
+
+.intro {
+  margin: 2rem 0 1.1rem;
+}
+
+.intro h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.2rem;
+}
+
+.intro p,
+.management-card > p:not(.card-label),
+.dashboard-note {
+  color: #69707c;
+  font-size: 0.92rem;
+  line-height: 1.55;
+}
+
+.intro p {
+  margin: 0;
+}
+
+.management-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.management-card {
+  display: flex;
+  min-height: 280px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.4rem;
+  border: 1px solid #e3e6ea;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgb(22 29 37 / 4%);
+}
+
+.card-icon {
+  display: grid;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 1.1rem;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.customers-icon {
+  color: #315d8a;
+  background: #e8f2fb;
+}
+
+.categories-icon {
+  color: #b94a00;
+  background: #fff0dd;
+}
+
+.products-icon {
+  color: #38664b;
+  background: #e7f4eb;
+}
+
+.management-card .card-label {
+  margin-bottom: 0.45rem;
+}
+
+.management-card h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.management-card > p:not(.card-label) {
+  margin: 0.65rem 0 1.4rem;
+}
+
+.management-card a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  color: #c65307;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.management-card a:hover {
+  text-decoration: underline;
+}
+
+.dashboard-note {
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 900px) {
+  .admin-layout {
+    grid-template-columns: 190px minmax(0, 1fr);
+  }
+
+  .management-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .management-card {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 620px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    padding: 0.8rem 1rem;
+    border-right: 0;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .brand {
+    margin: 0 0 0.8rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  nav a {
+    padding: 0.6rem;
+  }
+
+  .sidebar-logout {
+    margin-top: 0.5rem;
+  }
+
+  .main-content {
+    padding-top: 1.25rem;
+  }
+}

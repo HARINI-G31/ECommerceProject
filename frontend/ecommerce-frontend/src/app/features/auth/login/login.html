@@ -1,0 +1,97 @@
+
+<div class="auth-page">
+
+  <div class="auth-container">
+
+    <!-- Left Login Section -->
+    <section class="login-section">
+
+      <div class="brand">
+        <span class="brand-icon">
+          <span class="bag-handle"></span>
+        </span>
+        <span class="brand-name">E-Commerce</span>
+      </div>
+
+      <div class="login-content">
+
+        <h1>Welcome Back</h1>
+        <p class="subtitle">Log in to continue shopping.</p>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com">
+
+            @if (loginForm.controls.email.touched &&
+                 loginForm.controls.email.invalid) {
+              <small>Please enter a valid email address.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="Enter your password">
+
+            @if (loginForm.controls.password.touched &&
+                 loginForm.controls.password.invalid) {
+              <small>Password is required.</small>
+            }
+          </div>
+
+          @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
+          }
+
+          <button type="submit" [disabled]="isLoading">
+            {{ isLoading ? 'Logging in...' : 'Login' }}
+          </button>
+
+        </form>
+
+        <p class="register-link">
+          New here?
+          <a routerLink="/register">Register account</a>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Right Illustration Section -->
+    <section class="illustration-section">
+
+      <div class="illustration">
+
+        <span class="circle circle-one"></span>
+        <span class="circle circle-two"></span>
+
+        <div class="shopping-bags">
+
+          <div class="shopping-bag orange-bag">
+            <span class="bag-handle"></span>
+          </div>
+
+          <div class="shopping-bag black-bag">
+            <span class="bag-handle"></span>
+          </div>
+
+        </div>
+
+        <div class="ground-line"></div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

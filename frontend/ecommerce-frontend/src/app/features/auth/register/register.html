@@ -1,0 +1,130 @@
+
+<div class="auth-page">
+
+  <div class="auth-container">
+
+    <!-- Left Registration Section -->
+    <section class="register-section">
+
+      <div class="brand">
+        <span class="brand-icon">
+          <span class="bag-handle"></span>
+        </span>
+        <span class="brand-name">E-Commerce</span>
+      </div>
+
+      <div class="register-content">
+
+        <h1>Create Account</h1>
+        <p class="subtitle">Join us and start shopping today.</p>
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input
+              id="email"
+              type="email"
+              formControlName="email"
+              placeholder="you@example.com">
+
+            @if (registerForm.controls.email.touched &&
+                 registerForm.controls.email.hasError('required')) {
+              <small>Email address is required.</small>
+            }
+
+            @if (registerForm.controls.email.touched &&
+                 registerForm.controls.email.hasError('email')) {
+              <small>Please enter a valid email address.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              type="password"
+              formControlName="password"
+              placeholder="Minimum 8 characters">
+
+            @if (registerForm.controls.password.touched &&
+                 registerForm.controls.password.hasError('required')) {
+              <small>Password is required.</small>
+            }
+
+            @if (registerForm.controls.password.touched &&
+                 registerForm.controls.password.hasError('minlength')) {
+              <small>Password must contain at least 8 characters.</small>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Confirm password</label>
+            <input
+              id="confirmPassword"
+              type="password"
+              formControlName="confirmPassword"
+              placeholder="Re-enter your password">
+
+            @if (registerForm.controls.confirmPassword.touched &&
+                 registerForm.controls.confirmPassword.hasError('required')) {
+              <small>Please confirm your password.</small>
+            }
+
+            @if (registerForm.controls.confirmPassword.touched &&
+                 passwordMismatch) {
+              <small>Passwords do not match.</small>
+            }
+          </div>
+
+          @if (errorMessage) {
+            <p class="error-message">{{ errorMessage }}</p>
+          }
+
+          @if (successMessage) {
+            <p class="success-message">{{ successMessage }}</p>
+          }
+
+          <button type="submit" [disabled]="isLoading">
+            {{ isLoading ? 'Creating account...' : 'Register' }}
+          </button>
+
+        </form>
+
+        <p class="login-link">
+          Already have an account?
+          <a routerLink="/login">Login</a>
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Right Illustration Section -->
+    <section class="illustration-section">
+
+      <div class="illustration">
+
+        <span class="circle circle-one"></span>
+        <span class="circle circle-two"></span>
+
+        <div class="shopping-bags">
+
+          <div class="shopping-bag orange-bag">
+            <span class="bag-handle"></span>
+          </div>
+
+          <div class="shopping-bag black-bag">
+            <span class="bag-handle"></span>
+          </div>
+
+        </div>
+
+        <div class="ground-line"></div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>

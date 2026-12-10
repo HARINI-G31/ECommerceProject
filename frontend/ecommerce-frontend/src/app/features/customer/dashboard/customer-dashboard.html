@@ -1,0 +1,46 @@
+<div class="dashboard-page" id="top">
+  <header class="site-header">
+    <a class="brand" routerLink="/customer/dashboard" aria-label="E-Commerce home">
+      <span class="brand-icon" aria-hidden="true">E</span>
+      <span>E-Commerce</span>
+    </a>
+
+    <p class="user-welcome">
+      Welcome, <strong>{{ displayName }}</strong>
+      @if (currentUser?.email) {
+        <span class="user-email">{{ currentUser?.email }}</span>
+      }
+    </p>
+
+    <nav aria-label="Customer navigation">
+      <a routerLink="/customer/dashboard" fragment="top">Home</a>
+      <a href="#categories">Categories</a>
+      <a href="#products">Products</a>
+    </nav>
+
+    <button class="logout-button" type="button" (click)="logout()">Logout</button>
+  </header>
+
+  <main class="dashboard-content">
+    <section class="welcome-panel" aria-labelledby="welcome-heading">
+      <div>
+        <p class="eyebrow">YOUR STORE, YOUR WAY</p>
+        <h1 id="welcome-heading">Welcome back, {{ displayName }}</h1>
+        <p>Explore our latest categories and find something you’ll love.</p>
+        <a class="primary-link" href="#products">Browse products</a>
+      </div>
+      <div class="welcome-aside" aria-hidden="true">
+        <span>Thoughtful finds</span>
+        <strong>Made for everyday.</strong>
+      </div>
+    </section>
+
+    <section class="feature-panel" id="categories" aria-label="Categories">
+      <app-category-list />
+    </section>
+
+    <section class="feature-panel" id="products" aria-label="Products">
+      <app-product-list />
+    </section>
+  </main>
+</div>

@@ -1,0 +1,66 @@
+<div class="admin-layout">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/admin/dashboard">
+      <span class="brand-icon" aria-hidden="true">E</span>
+      <span>E-Commerce</span>
+    </a>
+
+    <nav aria-label="Admin navigation">
+      <a class="active" routerLink="/admin/dashboard" aria-current="page">Dashboard</a>
+      <a routerLink="/categories">Categories</a>
+      <a routerLink="/products">Products</a>
+      <a routerLink="/admin/customers">Customers</a>
+    </nav>
+
+    <button class="sidebar-logout" type="button" (click)="logout()">Logout</button>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">ADMINISTRATION</p>
+        <h1>Dashboard</h1>
+      </div>
+      <div class="admin-identity">
+        <span class="admin-avatar" aria-hidden="true">A</span>
+        <span><strong>Admin</strong><small>{{ displayName }}</small></span>
+      </div>
+    </header>
+
+    <section class="intro">
+      <h2>Management overview</h2>
+      <p>Choose an area to view the information currently available in your store.</p>
+    </section>
+
+    <section class="management-grid" aria-label="Management sections">
+      <article class="management-card">
+        <span class="card-icon customers-icon" aria-hidden="true">CU</span>
+        <p class="card-label">CUSTOMER MANAGEMENT</p>
+        <h2>Customers</h2>
+        <p>Customer management is not available yet. View the current feature status.</p>
+        <a routerLink="/admin/customers">View Customers <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="management-card">
+        <span class="card-icon categories-icon" aria-hidden="true">CA</span>
+        <p class="card-label">CATALOGUE</p>
+        <h2>Categories</h2>
+        <p>View the categories currently returned by the store API.</p>
+        <a routerLink="/categories">View Categories <span aria-hidden="true">→</span></a>
+      </article>
+
+      <article class="management-card">
+        <span class="card-icon products-icon" aria-hidden="true">PR</span>
+        <p class="card-label">CATALOGUE</p>
+        <h2>Products</h2>
+        <p>View the products currently returned by the store API.</p>
+        <a routerLink="/products">View Products <span aria-hidden="true">→</span></a>
+      </article>
+    </section>
+
+    <p class="dashboard-note">
+      Category and product destinations show existing API-backed lists. Editing and customer tools
+      are not provided here.
+    </p>
+  </main>
+</div>
