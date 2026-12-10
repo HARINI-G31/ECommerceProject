@@ -133,6 +133,33 @@ public class ProductService : IProductService
         return await _productRepository.DeleteAsync(product);
     }
 
+    public async Task<ProductSearchResponse> SearchAsync(ProductSearchRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        ValidateSearchRequest(request);
+
+        request.SearchTerm = request.SearchTerm?.Trim();
+        request.SortBy = request.SortBy?.Trim().ToLowerInvariant() ?? "newest";
+        request.SortOrder = request.SortOrder?.Trim().ToLowerInvariant() ?? "asc";
+
+        var (products, totalRecords) = await _productRepository.SearchAsync(request);
+        var totalPages = totalRecords == 0
+            ? 0
+            : (int)Math.Ceiling(totalRecords / (double)request.PageSize);
+
+        return new ProductSearchResponse
+        {
+            Products = products.Select(MapToResponse).ToList(),
+            PageNumber = request.PageNumber,
+            PageSize = request.PageSize,
+            TotalRecords = totalRecords,
+            TotalPages = totalPages,
+            HasPreviousPage = request.PageNumber > 1 && totalRecords > 0,
+            HasNextPage = request.PageNumber < totalPages
+        };
+    }
+
     private async Task EnsureCategoryExistsAsync(int categoryId)
     {
         if (categoryId <= 0)
@@ -143,6 +170,54 @@ public class ProductService : IProductService
         if (!await _productRepository.CategoryExistsAsync(categoryId))
         {
             throw new KeyNotFoundException("Category not found.");
+        }
+    }
+
+    private static void ValidateSearchRequest(ProductSearchRequest request)
+    {
+        if (request.CategoryId is <= 0)
+        {
+            throw new ArgumentException("Invalid category ID.", nameof(request.CategoryId));
+        }
+
+        if (request.MinPrice is < 0)
+        {
+            throw new ArgumentException("Minimum price cannot be negative.", nameof(request.MinPrice));
+        }
+
+        if (request.MaxPrice is < 0)
+        {
+            throw new ArgumentException("Maximum price cannot be negative.", nameof(request.MaxPrice));
+        }
+
+        if (request.MinPrice.HasValue &&
+            request.MaxPrice.HasValue &&
+            request.MinPrice > request.MaxPrice)
+        {
+            throw new ArgumentException(
+                "Minimum price cannot be greater than maximum price.");
+        }
+
+        if (request.PageNumber <= 0)
+        {
+            throw new ArgumentException("Page number must be greater than zero.", nameof(request.PageNumber));
+        }
+
+        if (request.PageSize <= 0 || request.PageSize > 100)
+        {
+            throw new ArgumentException("Page size must be between 1 and 100.", nameof(request.PageSize));
+        }
+
+        var sortBy = request.SortBy?.Trim().ToLowerInvariant() ?? "newest";
+        if (sortBy is not ("name" or "price" or "newest"))
+        {
+            throw new ArgumentException("Unsupported sort field.", nameof(request.SortBy));
+        }
+
+        var sortOrder = request.SortOrder?.Trim().ToLowerInvariant() ?? "asc";
+        if (sortOrder is not ("asc" or "desc"))
+        {
+            throw new ArgumentException("Sort order must be 'asc' or 'desc'.", nameof(request.SortOrder));
         }
     }
 

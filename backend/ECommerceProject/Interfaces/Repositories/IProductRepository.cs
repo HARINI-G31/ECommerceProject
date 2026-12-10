@@ -1,3 +1,4 @@
+using ECommerceProject.DTOs.Product;
 using ECommerceProject.Models;
 
 namespace ECommerceProject.Interfaces.Repositories;
@@ -23,4 +24,7 @@ public interface IProductRepository
         int? excludeProductId = null);
 
     Task<bool> CategoryExistsAsync(int categoryId);
+
+    Task<(List<Product> Products, int TotalRecords)> SearchAsync(
+        ProductSearchRequest request);
 }

@@ -10,6 +10,7 @@ public sealed class CategoryApiTests : ApiTestBase
     public CategoryApiTests(TestApplicationFactory factory)
         : base(factory)
     {
+        AuthenticateAs("Admin");
     }
 
     // -------------------- GET CATEGORY TESTS --------------------

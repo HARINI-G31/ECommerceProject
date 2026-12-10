@@ -10,6 +10,7 @@ public sealed class ProductApiTests : ApiTestBase
     public ProductApiTests(TestApplicationFactory factory)
         : base(factory)
     {
+        AuthenticateAs("Admin");
     }
 
     // -------------------- GET PRODUCT TESTS --------------------

@@ -1,5 +1,6 @@
 
 using ECommerceProject.Data;
+using ECommerceProject.DTOs.Product;
 using ECommerceProject.Interfaces.Repositories;
 using ECommerceProject.Models;
 using Microsoft.EntityFrameworkCore;
@@ -86,5 +87,77 @@ public class ProductRepository : IProductRepository
     {
         return await _context.Categories
             .AnyAsync(category => category.CategoryId == categoryId);
+    }
+
+    public async Task<(List<Product> Products, int TotalRecords)> SearchAsync(
+        ProductSearchRequest request)
+    {
+        var query = _context.Products
+            .AsNoTracking()
+            .Include(product => product.Category)
+            .Include(product => product.Inventory)
+            .Where(product => product.IsActive && product.Category.IsActive);
+
+        if (!string.IsNullOrWhiteSpace(request.SearchTerm))
+        {
+            var searchTerm = request.SearchTerm.Trim().ToLower();
+            query = query.Where(product =>
+                product.ProductName.ToLower().Contains(searchTerm) ||
+                product.ProductCode.ToLower().Contains(searchTerm) ||
+                product.SKU.ToLower().Contains(searchTerm));
+        }
+
+        if (request.CategoryId.HasValue)
+        {
+            query = query.Where(product => product.CategoryId == request.CategoryId.Value);
+        }
+
+        if (request.MinPrice.HasValue)
+        {
+            query = query.Where(product => product.Price >= request.MinPrice.Value);
+        }
+
+        if (request.MaxPrice.HasValue)
+        {
+            query = query.Where(product => product.Price <= request.MaxPrice.Value);
+        }
+
+        if (request.InStock.HasValue)
+        {
+            query = request.InStock.Value
+                ? query.Where(product => product.Inventory.QuantityAvailable > 0)
+                : query.Where(product => product.Inventory.QuantityAvailable <= 0);
+        }
+
+        var totalRecords = await query.CountAsync();
+
+        var descending = string.Equals(
+            request.SortOrder,
+            "desc",
+            StringComparison.OrdinalIgnoreCase);
+
+        query = request.SortBy?.ToLowerInvariant() switch
+        {
+            "name" => descending
+                ? query.OrderByDescending(product => product.ProductName)
+                : query.OrderBy(product => product.ProductName),
+            "price" => descending
+                ? query.OrderByDescending(product => product.Price)
+                : query.OrderBy(product => product.Price),
+            _ => descending
+                ? query.OrderByDescending(product => product.CreatedAt)
+                : query.OrderBy(product => product.CreatedAt)
+        };
+
+        query = descending
+            ? ((IOrderedQueryable<Product>)query).ThenByDescending(product => product.ProductId)
+            : ((IOrderedQueryable<Product>)query).ThenBy(product => product.ProductId);
+
+        var products = await query
+            .Skip((request.PageNumber - 1) * request.PageSize)
+            .Take(request.PageSize)
+            .ToListAsync();
+
+        return (products, totalRecords);
     }
 }

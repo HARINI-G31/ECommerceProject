@@ -46,6 +46,13 @@ public class ProductController : ControllerBase
         return Ok(product);
     }
 
+    [HttpGet("search")]
+    public async Task<IActionResult> Search(
+        [FromQuery] ProductSearchRequest request)
+    {
+        return Ok(await _productService.SearchAsync(request));
+    }
+
     // -------------------- CREATE PRODUCT --------------------
 
     [HttpPost]

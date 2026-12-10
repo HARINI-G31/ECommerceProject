@@ -1,9 +1,13 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using ECommerceProject.Configurations;
 using ECommerceProject.Data;
 using ECommerceProject.Models;
+using ECommerceProject.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace ECommerceProject.IntegrationTests;
 
@@ -21,6 +25,25 @@ public abstract class ApiTestBase : IClassFixture<TestApplicationFactory>, IDisp
     protected HttpClient Client { get; }
 
     protected TestApplicationFactory Factory => _factory;
+
+    protected void AuthenticateAs(string role, string userId = "integration-user")
+    {
+        using var scope = _factory.Services.CreateScope();
+        var settings = scope.ServiceProvider
+            .GetRequiredService<IOptions<JwtSettings>>().Value;
+        var tokenService = new JwtTokenService(Options.Create(settings));
+        var (token, _) = tokenService.GenerateToken(
+            new ApplicationUser
+            {
+                Id = userId,
+                Email = $"{role.ToLowerInvariant()}@integration.example.com",
+                UserCode = $"{role.ToUpperInvariant()}001"
+            },
+            [role]);
+
+        Client.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+    }
 
     protected async Task<Category> SeedCategoryAsync(string name = "Books")
     {
