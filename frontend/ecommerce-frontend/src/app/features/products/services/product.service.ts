@@ -6,7 +6,9 @@ import { Observable } from 'rxjs';
 import {
   ProductResponse,
   CreateProductRequest,
-  UpdateProductRequest
+  UpdateProductRequest,
+  ProductSearchRequest,
+  ProductSearchResponse
 } from '../models/product.model';
 
 import { API_BASE_URL } from '../../../core/services/api-url';
@@ -23,6 +25,30 @@ export class ProductService {
   // GET ALL PRODUCTS
   getAll(): Observable<ProductResponse[]> {
     return this.http.get<ProductResponse[]>(this.apiUrl);
+  }
+
+  search(request: ProductSearchRequest): Observable<ProductSearchResponse> {
+    const params: Record<string, string> = {
+      sortBy: request.sortBy,
+      sortOrder: request.sortOrder,
+      pageNumber: request.pageNumber.toString(),
+      pageSize: request.pageSize.toString()
+    };
+
+    if (request.searchTerm?.trim()) {
+      params['searchTerm'] = request.searchTerm.trim();
+    }
+    if (request.categoryId) {
+      params['categoryId'] = request.categoryId.toString();
+    }
+    if (request.minPrice !== undefined) {
+      params['minPrice'] = request.minPrice.toString();
+    }
+    if (request.maxPrice !== undefined) {
+      params['maxPrice'] = request.maxPrice.toString();
+    }
+
+    return this.http.get<ProductSearchResponse>(`${this.apiUrl}/search`, { params });
   }
 
   // GET PRODUCT BY ID

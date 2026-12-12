@@ -11,7 +11,8 @@ import { API_BASE_URL } from '../../../core/services/api-url';
 import {
   CreateProductRequest,
   ProductResponse,
-  UpdateProductRequest
+  UpdateProductRequest,
+  ProductSearchResponse
 } from '../models/product.model';
 import { ProductService } from './product.service';
 
@@ -136,5 +137,44 @@ describe('ProductService', () => {
     );
 
     expect(errorResponse?.status).toBe(500);
+  });
+
+  it('searches products with combined query parameters', () => {
+    let response: ProductSearchResponse | undefined;
+    service.search({
+      searchTerm: 'angular',
+      categoryId: 7,
+      minPrice: 100,
+      maxPrice: 500,
+      sortBy: 'price',
+      sortOrder: 'desc',
+      pageNumber: 2,
+      pageSize: 20
+    }).subscribe((value) => (response = value));
+
+    const request = httpTestingController.expectOne(
+      (req) => req.url === `${apiUrl}/search`
+    );
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('searchTerm')).toBe('angular');
+    expect(request.request.params.get('categoryId')).toBe('7');
+    expect(request.request.params.get('minPrice')).toBe('100');
+    expect(request.request.params.get('maxPrice')).toBe('500');
+    expect(request.request.params.get('sortBy')).toBe('price');
+    expect(request.request.params.get('sortOrder')).toBe('desc');
+    expect(request.request.params.get('pageNumber')).toBe('2');
+    expect(request.request.params.get('pageSize')).toBe('20');
+
+    const searchResponse: ProductSearchResponse = {
+      products: [product],
+      pageNumber: 2,
+      pageSize: 20,
+      totalRecords: 21,
+      totalPages: 2,
+      hasPreviousPage: true,
+      hasNextPage: false
+    };
+    request.flush(searchResponse);
+    expect(response).toEqual(searchResponse);
   });
 });

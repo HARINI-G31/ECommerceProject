@@ -1,0 +1,69 @@
+<main class="cart-page">
+  <header class="cart-header">
+    <div>
+      <p class="eyebrow">YOUR CART</p>
+      <h1>Shopping Cart</h1>
+    </div>
+    <a class="secondary-link" routerLink="/customer/dashboard">Continue shopping</a>
+  </header>
+
+  @if (cartService.error$ | async; as error) {
+    <p class="error">{{ error }}</p>
+  }
+
+  @if (cartService.isLoading$ | async) {
+    <p>Loading cart...</p>
+  }
+
+  @if (cartService.cart$ | async; as cart) {
+    @if (cart.items.length > 0) {
+      <div class="cart-layout">
+        <section class="cart-items" aria-label="Cart items">
+          @for (item of cart.items; track item.cartItemId) {
+            <article class="cart-item">
+              <div class="item-details">
+                <h2>{{ item.productName }}</h2>
+                <p>{{ item.productCode }}</p>
+                <p>{{ item.unitPrice | currency:'INR':'symbol':'1.2-2' }} each</p>
+              </div>
+
+              <div class="quantity-control" aria-label="Quantity for {{ item.productName }}">
+                <button type="button" [disabled]="item.quantity <= 1"
+                  (click)="decrease(item.cartItemId, item.quantity)">-</button>
+                <span>{{ item.quantity }}</span>
+                <button type="button" [disabled]="item.quantity >= item.availableStock"
+                  (click)="increase(item.cartItemId, item.quantity)">+</button>
+              </div>
+
+              <div class="item-total">
+                <strong>{{ item.itemSubtotal | currency:'INR':'symbol':'1.2-2' }}</strong>
+                <button type="button" class="remove-button" (click)="remove(item.cartItemId)">Remove</button>
+              </div>
+            </article>
+          }
+        </section>
+
+        <aside class="cart-summary" aria-label="Cart summary">
+          <h2>Order Summary</h2>
+          <div>
+            <span>Subtotal</span>
+            <strong>{{ cart.cartSubtotal | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <strong>{{ cart.cartTotal | currency:'INR':'symbol':'1.2-2' }}</strong>
+          </div>
+        </aside>
+      </div>
+    } @else if (!(cartService.isLoading$ | async)) {
+      <section class="empty-cart">
+        <p>Your cart is empty.</p>
+        <a class="primary-link" routerLink="/customer/dashboard">Browse products</a>
+      </section>
+    }
+  }
+
+  @if (cartService.error$ | async) {
+    <button type="button" class="retry-button" (click)="reload()">Retry</button>
+  }
+</main>

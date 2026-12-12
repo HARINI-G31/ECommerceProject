@@ -16,6 +16,7 @@
       <a routerLink="/customer/dashboard" fragment="top">Home</a>
       <a href="#categories">Categories</a>
       <a href="#products">Products</a>
+      <a routerLink="/cart">Cart ({{ cartCount$ | async }})</a>
     </nav>
 
     <button class="logout-button" type="button" (click)="logout()">Logout</button>

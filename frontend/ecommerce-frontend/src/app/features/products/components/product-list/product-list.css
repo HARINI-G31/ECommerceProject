@@ -1,0 +1,30 @@
+.product-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+
+.product-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-controls input,
+.product-controls select {
+  min-height: 36px;
+  padding: 6px 8px;
+}
+
+.error {
+  color: #b00020;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}

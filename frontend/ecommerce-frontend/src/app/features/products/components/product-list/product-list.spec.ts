@@ -1,7 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Observable, Subject, of, throwError } from 'rxjs';
-import { ProductResponse } from '../../models/product.model';
+import { ProductResponse, ProductSearchResponse } from '../../models/product.model';
 import { ProductService } from '../../services/product.service';
+import { CategoryService } from '../../../categories/services/category.service';
+import { CartService } from '../../../cart/services/cart.service';
 import { ProductList } from './product-list';
 
 describe('ProductList', () => {
@@ -9,15 +11,34 @@ describe('ProductList', () => {
   let fixture: ComponentFixture<ProductList>;
 
   const productServiceMock = {
-    getAll: vi.fn<() => Observable<ProductResponse[]>>()
+    search: vi.fn<(request: unknown) => Observable<ProductSearchResponse>>()
+  };
+  const categoryServiceMock = {
+    getAll: vi.fn<() => Observable<unknown[]>>()
+  };
+  const cartServiceMock = {
+    error$: of(''),
+    addProduct: vi.fn(() => of({
+      cartId: 1,
+      items: [],
+      totalItemCount: 0,
+      cartSubtotal: 0,
+      cartTotal: 0
+    }))
   };
 
   beforeEach(async () => {
-    productServiceMock.getAll.mockReset().mockReturnValue(of([]));
+    vi.useFakeTimers();
+    productServiceMock.search.mockReset().mockReturnValue(of(emptyResult()));
+    categoryServiceMock.getAll.mockReset().mockReturnValue(of([]));
 
     await TestBed.configureTestingModule({
       imports: [ProductList],
-      providers: [{ provide: ProductService, useValue: productServiceMock }]
+      providers: [
+        { provide: ProductService, useValue: productServiceMock },
+        { provide: CategoryService, useValue: categoryServiceMock },
+        { provide: CartService, useValue: cartServiceMock }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductList);
@@ -25,6 +46,7 @@ describe('ProductList', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
   });
 
@@ -35,14 +57,17 @@ describe('ProductList', () => {
   });
 
   it('shows a loading state until the products arrive', () => {
-    const response = new Subject<ProductResponse[]>();
-    productServiceMock.getAll.mockReturnValue(response.asObservable());
+    const response = new Subject<ProductSearchResponse>();
+    productServiceMock.search.mockReturnValue(response.asObservable());
 
     fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+
     expect(component.isLoading()).toBe(true);
     expect(fixture.nativeElement.textContent).toContain('Loading products...');
-
-    response.next([]);
+    response.next(emptyResult());
+    response.complete();
     fixture.detectChanges();
 
     expect(component.isLoading()).toBe(false);
@@ -77,8 +102,17 @@ describe('ProductList', () => {
         updatedAt: null
       }
     ];
-    productServiceMock.getAll.mockReturnValue(of(products));
+    productServiceMock.search.mockReturnValue(of({
+      ...emptyResult(),
+      products,
+      totalRecords: products.length,
+      totalPages: 1,
+      hasPreviousPage: false,
+      hasNextPage: false
+    }));
 
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     const element = fixture.nativeElement as HTMLElement;
@@ -96,23 +130,95 @@ describe('ProductList', () => {
 
   it('shows an error message when loading products fails', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
-    productServiceMock.getAll.mockReturnValue(
+    productServiceMock.search.mockReturnValue(
       throwError(() => new Error('Request failed'))
     );
 
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     expect(component.errorMessage()).toContain('Unable to load products');
     expect(fixture.nativeElement.textContent).toContain(
       'Unable to load products. Please try again.'
     );
-    expect(fixture.nativeElement.querySelector('button')?.textContent).toContain('Retry');
+    const buttons = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
+    );
+    expect(buttons.some((button) => button.textContent?.includes('Retry'))).toBe(true);
   });
 
   it('shows an empty state when no products are returned', () => {
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('No products found.');
     expect(fixture.nativeElement.querySelector('table')).toBeNull();
   });
+
+  it('resets to page one and sends search, filter and sort parameters', () => {
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+
+    component.onCategoryChange('7');
+    component.onMinPriceChange('100');
+    component.onMaxPriceChange('500');
+    component.onSortChange('price-desc');
+    component.onSearch('angular');
+    vi.advanceTimersByTime(300);
+
+    expect(component.pageNumber$.value).toBe(1);
+    expect(productServiceMock.search).toHaveBeenCalled();
+    const request = productServiceMock.search.mock.calls.at(-1)?.[0] as Record<string, unknown>;
+    expect(request).toMatchObject({
+      searchTerm: 'angular',
+      categoryId: 7,
+      minPrice: 100,
+      maxPrice: 500,
+      sortBy: 'price',
+      sortOrder: 'desc',
+      pageNumber: 1
+    });
+  });
+
+  it('shows price range validation and clears price filters', () => {
+    fixture.detectChanges();
+
+    component.onMinPriceChange('500');
+    component.onMaxPriceChange('100');
+    expect(component.priceError()).toBe('Minimum price cannot exceed maximum price.');
+
+    component.clearPriceFilters();
+    expect(component.minPrice$.value).toBeNull();
+    expect(component.maxPrice$.value).toBeNull();
+    expect(component.priceError()).toBe('');
+  });
+
+  it('supports next and previous pagination boundaries', () => {
+    fixture.detectChanges();
+    vi.advanceTimersByTime(300);
+
+    component.goToPage(2);
+    expect(component.pageNumber$.value).toBe(2);
+    component.previousPage();
+    expect(component.pageNumber$.value).toBe(1);
+    component.previousPage();
+    expect(component.pageNumber$.value).toBe(1);
+
+    component.nextPage();
+    expect(component.pageNumber$.value).toBe(2);
+  });
 });
+
+function emptyResult(): ProductSearchResponse {
+  return {
+    products: [],
+    pageNumber: 1,
+    pageSize: 10,
+    totalRecords: 0,
+    totalPages: 0,
+    hasPreviousPage: false,
+    hasNextPage: false
+  };
+}

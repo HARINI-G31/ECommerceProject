@@ -1,6 +1,67 @@
 
 <h2>Products</h2>
 
+<div class="product-controls">
+  <label>
+    Search
+    <input
+      type="search"
+      [value]="searchTerm$.value"
+      (input)="onSearch($any($event.target).value)"
+      placeholder="Search products"
+    />
+  </label>
+
+  <label>
+    Category
+    @if (categories$ | async; as categories) {
+      <select [value]="categoryId$.value ?? ''" (change)="onCategoryChange($any($event.target).value)">
+        <option value="">All categories</option>
+        @for (category of categories; track category.categoryId) {
+          <option [value]="category.categoryId">{{ category.categoryName }}</option>
+        }
+      </select>
+    }
+  </label>
+
+  <label>
+    Min price
+    <input type="number" min="0" [value]="minPrice$.value ?? ''"
+      (input)="onMinPriceChange($any($event.target).value)" />
+  </label>
+
+  <label>
+    Max price
+    <input type="number" min="0" [value]="maxPrice$.value ?? ''"
+      (input)="onMaxPriceChange($any($event.target).value)" />
+  </label>
+  <button type="button" (click)="clearPriceFilters()">Clear prices</button>
+
+  <label>
+    Sort
+    <select [value]="sort$.value" (change)="onSortChange($any($event.target).value)">
+      <option value="name-asc">Name: A to Z</option>
+      <option value="name-desc">Name: Z to A</option>
+      <option value="price-asc">Price: Low to High</option>
+      <option value="price-desc">Price: High to Low</option>
+    </select>
+  </label>
+
+  <label>
+    Page size
+    <select [value]="pageSize$.value" (change)="onPageSizeChange($any($event.target).value)">
+      <option [value]="5">5</option>
+      <option [value]="10">10</option>
+      <option [value]="20">20</option>
+      <option [value]="50">50</option>
+    </select>
+  </label>
+</div>
+
+@if (priceError()) {
+  <p class="error">{{ priceError() }}</p>
+}
+
 @if (isLoading()) {
   <p>Loading products...</p>
 }
@@ -10,36 +71,58 @@
   <button (click)="loadProducts()">Retry</button>
 }
 
-@if (!isLoading() && !errorMessage()) {
-  @if (products().length > 0) {
-    <table>
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Product Code</th>
-          <th>Product Name</th>
-          <th>Category</th>
-          <th>SKU</th>
-          <th>Price</th>
-          <th>Status</th>
-        </tr>
-      </thead>
+@if (cartMessage()) {
+  <p>{{ cartMessage() }}</p>
+}
+@if (cartService.error$ | async; as cartError) {
+  <p class="error">{{ cartError }}</p>
+}
 
-      <tbody>
-        @for (product of products(); track product.productId) {
-          <tr [appStatusHighlight]="product.isActive">
-            <td>{{ product.productId }}</td>
-            <td>{{ product.productCode }}</td>
-            <td>{{ product.productName }}</td>
-            <td>{{ product.categoryName }}</td>
-            <td>{{ product.sku }}</td>
-            <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
-            <td><app-status-badge [isActive]="product.isActive" /></td>
+@if (productResult$ | async; as result) {
+  @if (!isLoading() && !errorMessage()) {
+    @if (result.products.length > 0) {
+      <p>{{ result.totalRecords }} product(s) found</p>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>SKU</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th>Cart</th>
           </tr>
-        }
-      </tbody>
-    </table>
-  } @else {
-    <p>No products found.</p>
+        </thead>
+        <tbody>
+          @for (product of result.products; track product.productId) {
+            <tr [appStatusHighlight]="product.isActive">
+              <td>{{ product.productId }}</td>
+              <td>{{ product.productCode }}</td>
+              <td>{{ product.productName }}</td>
+              <td>{{ product.categoryName }}</td>
+              <td>{{ product.sku }}</td>
+              <td>{{ product.price | currency:'INR':'symbol':'1.2-2' }}</td>
+              <td><app-status-badge [isActive]="product.isActive" /></td>
+              <td>
+                <button type="button" [disabled]="!product.isActive"
+                  (click)="addToCart(product.productId)">Add to cart</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p>No products found.</p>
+    }
+
+    @if (result.totalPages > 0) {
+      <nav class="pagination" aria-label="Product pagination">
+        <button type="button" [disabled]="!result.hasPreviousPage" (click)="previousPage()">Previous</button>
+        <span>Page {{ result.pageNumber }} of {{ result.totalPages }}</span>
+        <button type="button" [disabled]="!result.hasNextPage" (click)="nextPage()">Next</button>
+      </nav>
+    }
   }
 }

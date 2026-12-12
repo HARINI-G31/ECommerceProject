@@ -5,6 +5,7 @@ import { of } from 'rxjs';
 import { AuthService } from '../../../core/services/auth';
 import { CategoryService } from '../../categories/services/category.service';
 import { ProductService } from '../../products/services/product.service';
+import { CartService } from '../../cart/services/cart.service';
 import { CustomerDashboard } from './customer-dashboard';
 
 describe('CustomerDashboard', () => {
@@ -30,7 +31,8 @@ describe('CustomerDashboard', () => {
         { provide: AuthService, useValue: authServiceMock },
         provideRouter([]),
         { provide: CategoryService, useValue: { getAll: vi.fn(() => of([])) } },
-        { provide: ProductService, useValue: { getAll: vi.fn(() => of([])) } }
+        { provide: ProductService, useValue: { getAll: vi.fn(() => of([])) } },
+        { provide: CartService, useValue: { cartCount$: of(0) } }
       ]
     }).compileComponents();
 

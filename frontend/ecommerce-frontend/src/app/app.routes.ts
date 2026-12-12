@@ -54,6 +54,16 @@ export const routes: Routes = [
         .then(m => m.ProductList)
   },
 
+  // Shopping Cart
+  {
+    path: 'cart',
+    canActivate: [authGuard, roleGuard],
+    data: { role: 'Customer' },
+    loadComponent: () =>
+      import('./features/cart/components/cart/cart')
+        .then(m => m.Cart)
+  },
+
   // Login
   {
     path: 'login',
